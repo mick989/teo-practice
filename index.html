@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEO Practice — ฝึกโจทย์ไม่มีวันหมด</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>tailwind.config={theme:{extend:{colors:{primary:'#0ea5e9',primaryHover:'#0284c7',cardBg:'#1e293b'},fontFamily:{prompt:['Prompt','sans-serif']}}}}</script>
+<style>
+*{font-family:'Prompt',sans-serif}body{background:#0f172a}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#1e293b}::-webkit-scrollbar-thumb{background:#475569;border-radius:3px}
+.anim{animation:fadeUp .3s ease-out}@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.choice-btn{transition:all .2s ease}.choice-btn:hover{transform:translateY(-1px)}
+</style>
+</head>
+<body class="min-h-screen text-white">
+<header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-700/50">
+<div class="max-w-4xl mx-auto px-4 py-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center shadow-lg"><i class="fa-solid fa-infinity text-white text-lg"></i></div>
+<div><h1 class="text-lg font-bold text-white leading-tight">TEO Practice</h1><p class="text-[10px] text-slate-400">โจทย์ไม่มีวันหมด — สร้างใหม่ทุกครั้ง</p></div>
+</div>
+<div class="text-xs text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg">
+<i class="fa-solid fa-chart-simple mr-1 text-primary"></i>
+ถูก <span id="sc" class="text-emerald-400 font-bold">0</span> /
+ทำ <span id="st" class="text-white font-bold">0</span>
+<span id="sp" class="text-slate-500 ml-1"></span>
+</div></div></div>
+</header>
+<main class="max-w-4xl mx-auto px-4 py-6">
+<div class="bg-cardBg rounded-2xl p-5 shadow-xl border border-slate-700 mb-6 relative overflow-hidden">
+<div class="absolute -right-10 -top-10 text-9xl text-slate-700/20"><i class="fa-solid fa-infinity"></i></div>
+<div class="relative z-10">
+<h2 class="text-base font-semibold text-white mb-3"><i class="fa-solid fa-brain text-primary mr-2"></i>เลือกหัวข้อ</h2>
+<div class="flex flex-wrap gap-2" id="topic-bar">
+<button onclick="setT('all')" id="t-all" class="tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-white">ทุกหัวข้อ</button>
+<button onclick="setT('Micro')" id="t-Micro" class="tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Micro</button>
+<button onclick="setT('Macro')" id="t-Macro" class="tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Macro</button>
+<button onclick="setT('International')" id="t-International" class="tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">International</button>
+<button onclick="setT('Finance')" id="t-Finance" class="tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Finance</button>
+<button onclick="setT('Game Theory')" id="t-Game Theory" class="tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600">Game Theory</button>
+</div></div></div>
+<div id="qcard" class="bg-cardBg rounded-2xl p-6 shadow-xl border border-slate-700 mb-6 anim">
+<div class="flex items-center gap-2 mb-4">
+<span id="badge" class="text-xs bg-sky-500/20 text-sky-400 px-2 py-1 rounded-full">-</span>
+<span id="qnum" class="text-xs text-slate-500"></span>
+</div>
+<p id="qtxt" class="text-lg text-white leading-relaxed mb-6 font-medium">กดปุ่ม "สร้างโจทย์ใหม่" เพื่อเริ่มฝึก — โจทย์สร้างใหม่ทุกครั้ง ไม่มีวันซ้ำ!</p>
+<div id="choices" class="flex flex-col gap-3 mb-6"></div>
+<div class="flex flex-wrap gap-3">
+<button onclick="check()" id="cbtn" class="bg-primary hover:bg-primaryHover text-white font-medium rounded-lg text-sm px-6 py-3 disabled:opacity-40 disabled:cursor-not-allowed" disabled><i class="fa-solid fa-check mr-1"></i> ตรวจคำตอบ</button>
+<button onclick="gen()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-sm px-6 py-3"><i class="fa-solid fa-rotate mr-1"></i> สร้างโจทย์ใหม่</button>
+</div></div>
+<div id="analysis" class="hidden mb-6 space-y-4 anim">
+<div id="banner" class="rounded-2xl p-5 border"><div class="flex items-center gap-3"><i id="bicon" class="text-3xl"></i><div><h3 id="btitle" class="text-xl font-bold"></h3><p id="bsub" class="text-sm opacity-80"></p></div></div></div>
+<div class="bg-cardBg rounded-2xl p-5 border border-slate-700"><h4 class="text-sm font-semibold text-amber-400 mb-3"><i class="fa-solid fa-language mr-1"></i> แปลโจทย์เป็นภาษาไทย</h4><p id="thaiq" class="text-slate-300 leading-relaxed"></p></div>
+<div class="bg-cardBg rounded-2xl p-5 border border-slate-700"><h4 class="text-sm font-semibold text-primary mb-3"><i class="fa-solid fa-magnifying-glass-chart mr-1"></i> วิเคราะห์ตัวเลือก</h4><div id="choiceAn" class="space-y-3"></div></div>
+<div class="bg-cardBg rounded-2xl p-5 border border-slate-700"><h4 class="text-sm font-semibold text-emerald-400 mb-3"><i class="fa-solid fa-book-bookmark mr-1"></i> คำศัพท์สำคัญ</h4><div id="vocabL" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div></div>
+</div>
+<footer class="text-center text-xs text-slate-600 py-6 border-t border-slate-800 mt-8">TEO Practice — Unlimited Questions · IEO 2026 Syllabus</footer>
+</main>
+<script>
+let tp='all',cor=0,tot=0,sel=null,ans=false,cur=null;
+const R=(a)=>a[Math.floor(Math.random()*a.length)];
+const RN=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+const SH=(a)=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+
+// ============================================
+// QUESTION GENERATOR TEMPLATES
+// ============================================
+const generators = [
+
+// ──── MICRO 1: Elasticity calculation ────
+()=>{
+const goods=[
+{en:"rice",th:"ข้าว"},{en:"bread",th:"ขนมปัง"},{en:"milk",th:"นม"},{en:"eggs",th:"ไข่"},
+{en:"chicken",th:"ไก่"},{en:"pork",th:"หมู"},{en:"gasoline",th:"น้ำมัน"},{en:"coffee",th:"กาแฟ"},
+{en:"bottled water",th:"น้ำดื่ม"},{en:"noodles",th:"บะหมี่"},{en:"beef",th:"เนื้อวัว"},{en:"sugar",th:"น้ำตาล"}
+];
+const g=R(goods);
+const p1=RN(20,80), pctP=R([10,20,25,50]);
+const dir=R(["increase","decrease"]);
+const pctQ=RN(5,40);
+const ed=Math.round((pctQ/pctP)*100)/100;
+const elastic=ed>1?"elastic":ed===1?"unit elastic":"inelastic";
+const elasticTh=ed>1?"elastic (ยืดหยุ่น)":ed===1?"unit elastic":  "inelastic (ไม่ยืดหยุ่น)";
+const revDir=ed>1?(dir==="increase"?"decrease":"increase"):(dir==="increase"?"increase":"decrease");
+const revTh=revDir==="increase"?"เพิ่มขึ้น":"ลดลง";
+const wrongEd=[Math.round(ed*2*100)/100, Math.round(ed/2*100)/100, Math.round((1/ed)*100)/100].filter(x=>x!==ed&&x>0);
+const choices={a:`${ed} — ${elastic}`,b:`${wrongEd[0]||0.5} — ${wrongEd[0]>1?'elastic':'inelastic'}`,c:`0 — perfectly inelastic`,d:`${wrongEd[1]||1.5} — ${wrongEd[1]>1?'elastic':'inelastic'}`,e:`infinity — perfectly elastic`};
+return{topic:"Micro",subtopic:"Elasticity",
+question:`The price of ${g.en} ${dir}s by ${pctP}% and quantity demanded changes by ${pctQ}%. What is the price elasticity of demand?`,
+choices,correct:"a",
+thai_question:`ราคา${g.th}${dir==="increase"?"เพิ่มขึ้น":"ลดลง"} ${pctP}% ปริมาณอุปสงค์เปลี่ยน ${pctQ}% ความยืดหยุ่นของอุปสงค์ต่อราคาเป็นเท่าใด?`,
+analysis:{a:`✅ Ed = %ΔQd/%ΔP = ${pctQ}/${pctP} = ${ed} → ${elasticTh}`,b:`คำนวณผิด ใช้สูตรไม่ถูกต้อง`,c:`Perfectly inelastic = ปริมาณไม่เปลี่ยนเลย ซึ่งไม่ใช่กรณีนี้`,d:`ค่าผิด อาจสลับตัวตั้งตัวหาร`,e:`Perfectly elastic = ราคาเปลี่ยนนิดเดียวปริมาณเปลี่ยนมหาศาล`},
+vocab:[{word:"Price elasticity of demand",meaning:"ความยืดหยุ่นของอุปสงค์ต่อราคา",example:`Ed of ${g.en} = ${ed}`},{word:"Elastic",meaning:"ยืดหยุ่น (Ed>1)",example:"Luxury goods tend to be elastic."},{word:"Total revenue",meaning:"รายรับรวม",example:`If demand is ${elastic}, a price ${dir} causes total revenue to ${revDir}.`}]
+}},
+
+// ──── MICRO 2: Shut down rule ────
+()=>{
+const p=RN(5,15), avc=RN(3,20), atc=avc+RN(2,8), mc=RN(3,25);
+const shouldShut=p<avc;
+const status=shouldShut?"shut down":"continue producing";
+const statusTh=shouldShut?"หยุดผลิต":"ผลิตต่อ";
+const reason=shouldShut?`P(${p}) < AVC(${avc})`:p<atc?`AVC(${avc}) ≤ P(${p}) < ATC(${atc}) → ขาดทุนแต่ช่วยจ่ายต้นทุนคงที่`:`P(${p}) ≥ ATC(${atc}) → กำไร`;
+return{topic:"Micro",subtopic:"Firm Behavior",
+question:`A perfectly competitive firm has: Price = ${p}, AVC = ${avc}, ATC = ${atc}, MC = ${mc}. In the short run, this firm should:`,
+choices:{a:"shut down immediately",b:"continue producing at a loss",c:"produce and earn economic profit",d:"raise its price above ATC",e:"reduce output to zero and exit the market"},
+correct:shouldShut?"a":(p<atc?"b":"c"),
+thai_question:`บริษัทในตลาดแข่งขันสมบูรณ์มี P=${p}, AVC=${avc}, ATC=${atc}, MC=${mc} ควรทำอย่างไร?`,
+analysis:{a:shouldShut?`✅ P(${p}) < AVC(${avc}) → รายได้ไม่พอต้นทุนผันแปร ควรหยุดผลิต`:`P(${p}) ≥ AVC(${avc}) จึงไม่ควรหยุด`,b:p>=avc&&p<atc?`✅ AVC ≤ P < ATC → ขาดทุนแต่ยังช่วยจ่าย fixed cost บางส่วน`:`ไม่ตรงเงื่อนไข`,c:p>=atc?`✅ P ≥ ATC → กำไร`:`P < ATC → ไม่มีกำไร`,d:"ในตลาดแข่งขันสมบูรณ์ บริษัทเป็น price taker ตั้งราคาเองไม่ได้",e:"Exit = ออกจากตลาดในระยะยาว ไม่ใช่การตัดสินใจระยะสั้น"},
+vocab:[{word:"Shut-down rule",meaning:"กฎการหยุดผลิต: หยุดเมื่อ P < AVC",example:`At P=${p} and AVC=${avc}, the firm should ${status}.`},{word:"Price taker",meaning:"ผู้รับราคา (ตั้งราคาเองไม่ได้)",example:"Firms in perfect competition are price takers."}]
+}},
+
+// ──── MICRO 3: Cross-price elasticity ────
+()=>{
+const pairs=[
+{a:"coffee",b:"tea",rel:"substitutes",sign:"+",th_a:"กาแฟ",th_b:"ชา"},
+{a:"cars",b:"gasoline",rel:"complements",sign:"-",th_a:"รถยนต์",th_b:"น้ำมัน"},
+{a:"Pepsi",b:"Coca-Cola",rel:"substitutes",sign:"+",th_a:"เป๊ปซี่",th_b:"โคคา-โคลา"},
+{a:"printers",b:"ink cartridges",rel:"complements",sign:"-",th_a:"เครื่องพิมพ์",th_b:"ตลับหมึก"},
+{a:"butter",b:"margarine",rel:"substitutes",sign:"+",th_a:"เนย",th_b:"มาการีน"},
+{a:"smartphones",b:"phone cases",rel:"complements",sign:"-",th_a:"สมาร์ทโฟน",th_b:"เคสโทรศัพท์"},
+{a:"rice",b:"noodles",rel:"substitutes",sign:"+",th_a:"ข้าว",th_b:"บะหมี่"},
+{a:"hot dogs",b:"hot dog buns",rel:"complements",sign:"-",th_a:"ฮอทดอก",th_b:"ขนมปังฮอทดอก"}
+];
+const p=R(pairs);
+const isSub=p.rel==="substitutes";
+return{topic:"Micro",subtopic:"Elasticity",
+question:`${p.a.charAt(0).toUpperCase()+p.a.slice(1)} and ${p.b} are ${p.rel}. If the price of ${p.b} increases, the cross-price elasticity of demand for ${p.a} is:`,
+choices:{a:"positive",b:"negative",c:"zero",d:"undefined",e:"exactly one"},
+correct:isSub?"a":"b",
+thai_question:`${p.th_a}และ${p.th_b}เป็นสินค้า${isSub?"ทดแทน":"ประกอบ"}กัน ถ้าราคา${p.th_b}เพิ่ม cross-price elasticity ของ${p.th_a}เป็น:`,
+analysis:{a:isSub?`✅ Substitutes → ราคา${p.th_b}ขึ้น คนหันมาซื้อ${p.th_a}เพิ่ม → Exy เป็นบวก`:`Substitutes มี Exy บวก แต่${p.th_a}กับ${p.th_b}เป็น complements`,b:!isSub?`✅ Complements → ราคา${p.th_b}ขึ้น ซื้อ${p.th_a}ลด → Exy เป็นลบ`:`Complements มี Exy ลบ แต่${p.th_a}กับ${p.th_b}เป็น substitutes`,c:"Exy = 0 หมายความว่าสินค้าไม่เกี่ยวข้องกัน",d:"Cross-price elasticity สามารถคำนวณได้เสมอ",e:"ไม่จำเป็นต้องเท่ากับ 1"},
+vocab:[{word:"Cross-price elasticity",meaning:"ความยืดหยุ่นไขว้",example:`${p.a} and ${p.b} have ${p.sign} cross-price elasticity.`},{word:p.rel.charAt(0).toUpperCase()+p.rel.slice(1),meaning:isSub?"สินค้าทดแทนกัน":"สินค้าประกอบกัน",example:`${p.a} and ${p.b} are ${p.rel}.`}]
+}},
+
+// ──── MICRO 4: Externality identification ────
+()=>{
+const scenarios=[
+{en:"A factory dumps waste into a river, killing fish that local fishermen depend on",th:"โรงงานปล่อยน้ำเสียลงแม่น้ำ ทำลายปลาที่ชาวประมงพึ่งพา",type:"negative externality",wrong:["private cost","public good","moral hazard","free rider problem"]},
+{en:"A homeowner plants a beautiful garden that increases neighboring property values",th:"เจ้าของบ้านปลูกสวนสวยทำให้ราคาบ้านข้างเคียงเพิ่มขึ้น",type:"positive externality",wrong:["public good","merit good","Giffen good","club good"]},
+{en:"Bees from a beekeeper pollinate a neighboring farmer's crops",th:"ผึ้งจากฟาร์มเลี้ยงผึ้งช่วยผสมเกสรพืชฟาร์มข้างเคียง",type:"positive externality",wrong:["common resource","private good","inferior good","normal good"]},
+{en:"Loud music from a nightclub disturbs residents in nearby apartments",th:"เสียงดังจากไนท์คลับรบกวนผู้อยู่อาศัยในอพาร์ตเมนต์ใกล้เคียง",type:"negative externality",wrong:["demerit good","price floor","price ceiling","moral hazard"]},
+{en:"A person getting vaccinated reduces disease spread to others",th:"คนฉีดวัคซีนช่วยลดการแพร่เชื้อให้คนอื่น",type:"positive externality",wrong:["private good","inferior good","Veblen good","substitute good"]},
+{en:"Second-hand smoke from a smoker harms non-smokers nearby",th:"ควันบุหรี่มือสองจากผู้สูบบุหรี่ทำร้ายคนรอบข้าง",type:"negative externality",wrong:["opportunity cost","sunk cost","implicit cost","explicit cost"]}
+];
+const s=R(scenarios);
+const isNeg=s.type==="negative externality";
+const ws=SH(s.wrong);
+const opts={a:s.type,b:ws[0],c:ws[1],d:ws[2],e:ws[3]};
+return{topic:"Micro",subtopic:"Externalities",
+question:`"${s.en}" — This is an example of:`,
+choices:opts,correct:"a",
+thai_question:`"${s.th}" — นี่คือตัวอย่างของ:`,
+analysis:{a:`✅ ${s.type} = ผลกระทบ${isNeg?"เชิงลบ":"เชิงบวก"}ต่อบุคคลที่สาม (third party) ที่ไม่ได้เกี่ยวข้องกับธุรกรรม`,b:`${ws[0]} ไม่ใช่ — ไม่ตรงกับสถานการณ์นี้`,c:`${ws[1]} ไม่ใช่ — คนละแนวคิดกัน`,d:`${ws[2]} ไม่ใช่ — เป็นเรื่องอื่น`,e:`${ws[3]} ไม่ใช่ — ไม่เกี่ยวข้อง`},
+vocab:[{word:"Externality",meaning:"ผลกระทบภายนอก",example:`${s.en.split(',')[0]} is a ${s.type}.`},{word:"Third party",meaning:"บุคคลที่สาม",example:"Externalities affect uninvolved third parties."}]
+}},
+
+// ──── MICRO 5: Market structure identification ────
+()=>{
+const structs=[
+{name:"perfect competition",th:"ตลาดแข่งขันสมบูรณ์",desc:"Many small firms sell identical products with free entry/exit",desc_th:"บริษัทเล็กจำนวนมากขายสินค้าเหมือนกัน เข้าออกตลาดอิสระ",ex:"agricultural commodities like wheat",ex_th:"สินค้าเกษตร เช่น ข้าวสาลี"},
+{name:"monopoly",th:"การผูกขาด",desc:"A single seller controls the entire market with high barriers to entry",desc_th:"ผู้ขายรายเดียวครองตลาดทั้งหมด มีอุปสรรคเข้าตลาดสูง",ex:"local water utility company",ex_th:"บริษัทประปาท้องถิ่น"},
+{name:"monopolistic competition",th:"ตลาดแข่งขันแบบผูกขาด",desc:"Many sellers offer differentiated products with relatively free entry",desc_th:"ผู้ขายหลายรายขายสินค้าต่างกันเล็กน้อย เข้าตลาดค่อนข้างง่าย",ex:"restaurants in a city",ex_th:"ร้านอาหารในเมือง"},
+{name:"oligopoly",th:"ตลาดผู้ขายน้อยราย",desc:"A few large firms dominate the market and are interdependent",desc_th:"บริษัทใหญ่ไม่กี่รายครองตลาด ต้องคำนึงถึงการตัดสินใจของคู่แข่ง",ex:"automobile manufacturers or airlines",ex_th:"ผู้ผลิตรถยนต์หรือสายการบิน"}
+];
+const s=R(structs);
+const wrong=structs.filter(x=>x.name!==s.name);
+const ws=SH(wrong);
+return{topic:"Micro",subtopic:"Market Structure",
+question:`Which market structure is characterized by: "${s.desc}"?`,
+choices:{a:s.name,b:ws[0].name,c:ws[1].name,d:ws[2].name,e:"monopsony"},
+correct:"a",
+thai_question:`โครงสร้างตลาดใดมีลักษณะ: "${s.desc_th}"?`,
+analysis:{a:`✅ ${s.name} (${s.th}) — ${s.desc_th} เช่น ${s.ex_th}`,b:`${ws[0].name} (${ws[0].th}) — ${ws[0].desc_th}`,c:`${ws[1].name} (${ws[1].th}) — ${ws[1].desc_th}`,d:`${ws[2].name} (${ws[2].th}) — ${ws[2].desc_th}`,e:`Monopsony = ผู้ซื้อรายเดียว ไม่ใช่โครงสร้างฝั่งผู้ขาย`},
+vocab:[{word:s.name.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),meaning:s.th,example:`${s.ex.charAt(0).toUpperCase()+s.ex.slice(1)} is an example of ${s.name}.`},{word:"Barriers to entry",meaning:"อุปสรรคในการเข้าตลาด",example:"High barriers to entry protect monopolists."}]
+}},
+
+// ──── MICRO 6: Public goods classification ────
+()=>{
+const items=[
+{en:"national defense",th:"การป้องกันประเทศ",rival:false,excludable:false,type:"public good"},
+{en:"a slice of pizza",th:"พิซซ่าหนึ่งชิ้น",rival:true,excludable:true,type:"private good"},
+{en:"fish in the ocean",th:"ปลาในมหาสมุทร",rival:true,excludable:false,type:"common resource"},
+{en:"cable TV",th:"ทีวีเคเบิล",rival:false,excludable:true,type:"club good"},
+{en:"a public park bench",th:"ม้านั่งในสวนสาธารณะ",rival:true,excludable:false,type:"common resource"},
+{en:"fireworks display",th:"การแสดงพลุ",rival:false,excludable:false,type:"public good"},
+{en:"Netflix subscription",th:"บริการ Netflix",rival:false,excludable:true,type:"club good"},
+{en:"a hamburger",th:"แฮมเบอร์เกอร์",rival:true,excludable:true,type:"private good"},
+{en:"clean air",th:"อากาศสะอาด",rival:false,excludable:false,type:"public good"},
+{en:"a toll road",th:"ถนนเก็บค่าผ่านทาง",rival:true,excludable:true,type:"private good (or club good)"},
+{en:"street lighting",th:"ไฟถนน",rival:false,excludable:false,type:"public good"}
+];
+const item=R(items);
+const types=["public good","private good","common resource","club good","merit good"];
+const correctType=item.type.includes("club")?"club good":item.type.includes("common")?"common resource":item.type.includes("private")?"private good":"public good";
+const wrongTypes=types.filter(t=>t!==correctType);
+const ws=SH(wrongTypes);
+return{topic:"Micro",subtopic:"Public Goods",
+question:`"${item.en.charAt(0).toUpperCase()+item.en.slice(1)}" is best classified as a:`,
+choices:{a:correctType,b:ws[0],c:ws[1],d:ws[2],e:ws[3]},
+correct:"a",
+thai_question:`"${item.th}" จัดเป็นสินค้าประเภทใด?`,
+analysis:{a:`✅ ${correctType} — ${item.rival?"Rival":"Non-rival"} + ${item.excludable?"Excludable":"Non-excludable"}`,b:`${ws[0]} — ไม่ตรงเพราะ ${item.en} ${item.rival?"เป็น":"ไม่เป็น"} rival และ ${item.excludable?"":"ไม่"}excludable`,c:`${ws[1]} — ไม่ถูกต้องตามลักษณะของสินค้านี้`,d:`${ws[2]} — ลักษณะไม่ตรงกัน`,e:`${ws[3]} — เป็นคนละประเภท`},
+vocab:[{word:"Rival",meaning:"แย่งกันบริโภค (คนหนึ่งใช้ อีกคนใช้ไม่ได้)",example:`${item.en} is ${item.rival?"":"non-"}rival.`},{word:"Excludable",meaning:"กีดกันได้ (ห้ามคนไม่จ่ายไม่ให้ใช้)",example:`${item.en} is ${item.excludable?"":"non-"}excludable.`}]
+}},
+
+// ──── MACRO 1: GDP deflator / real GDP ────
+()=>{
+const d1=R([100,120,125,150,160,200]),n1=RN(3,12)*1000;
+const d2Mult=R([1.2,1.25,1.333,1.5,1.6,2.0]);
+const d2=Math.round(d1*d2Mult);
+const realGrow=R([0,0,5,10,-5,15,20]);
+const r1=Math.round(n1/d1*100);
+const r2=Math.round(r1*(1+realGrow/100));
+const n2=Math.round(r2*d2/100);
+const nomGrow=Math.round((n2-n1)/n1*100);
+const choices={a:`${realGrow}%`,b:`${nomGrow}%`,c:`${Math.round((d2-d1)/d1*100)}%`,d:`${realGrow+10}%`,e:`${Math.abs(realGrow-15)}%`};
+return{topic:"Macro",subtopic:"GDP",
+question:`Last year: GDP deflator = ${d1}, Nominal GDP = ${n1.toLocaleString()}. This year: GDP deflator = ${d2}, Nominal GDP = ${n2.toLocaleString()}. The real GDP growth rate is approximately:`,
+choices,correct:"a",
+thai_question:`ปีก่อน: deflator=${d1}, Nominal GDP=${n1.toLocaleString()} ปีนี้: deflator=${d2}, Nominal GDP=${n2.toLocaleString()} Real GDP growth เป็นเท่าใด?`,
+analysis:{a:`✅ Real GDP ปีก่อน = ${n1}/${d1}×100 = ${r1} | ปีนี้ = ${n2}/${d2}×100 = ${r2} → growth ≈ ${realGrow}%`,b:`${nomGrow}% = Nominal GDP growth ไม่ใช่ Real GDP growth`,c:`นี่คืออัตราเพิ่มของ deflator (อัตราเงินเฟ้อ) ไม่ใช่ real growth`,d:`คำนวณผิด`,e:`ไม่ตรงกับการคำนวณ`},
+vocab:[{word:"GDP deflator",meaning:"ตัวปรับค่า GDP",example:"Real GDP = Nominal GDP / GDP deflator × 100"},{word:"Real GDP growth",meaning:"อัตราเติบโตของ GDP แท้จริง",example:`Real GDP grew by ${realGrow}% this year.`}]
+}},
+
+// ──── MACRO 2: Unemployment rate ────
+()=>{
+const pop=R([200,500,1000]);
+const employed=Math.round(pop*R([0.6,0.65,0.7,0.75]));
+const students=RN(Math.round(pop*0.05),Math.round(pop*0.15));
+const retired=RN(Math.round(pop*0.05),Math.round(pop*0.1));
+const unemployed=pop-employed-students-retired;
+const lf=employed+unemployed;
+const rate=Math.round(unemployed/lf*1000)/10;
+const wrongRates=[Math.round(unemployed/pop*1000)/10, Math.round((unemployed+students)/pop*1000)/10, Math.round(employed/pop*1000)/10];
+return{topic:"Macro",subtopic:"Unemployment",
+question:`A town has ${pop} adults: ${employed} employed, ${students} full-time students, ${retired} retirees, and the rest are looking for work. The unemployment rate is:`,
+choices:{a:`${rate}%`,b:`${wrongRates[0]}%`,c:`${wrongRates[1]}%`,d:`${wrongRates[2]}%`,e:`${100-rate}%`},
+correct:"a",
+thai_question:`เมืองมีผู้ใหญ่ ${pop} คน: ทำงาน ${employed}, นักศึกษา ${students}, เกษียณ ${retired}, ที่เหลือหางาน อัตราว่างงานเท่าไร?`,
+analysis:{a:`✅ Unemployed = ${pop}-${employed}-${students}-${retired} = ${unemployed} | LF = ${employed}+${unemployed} = ${lf} | Rate = ${unemployed}/${lf} = ${rate}%`,b:`${wrongRates[0]}% = หารด้วยประชากรทั้งหมด ผิดเพราะนักศึกษาและเกษียณไม่อยู่ใน LF`,c:`นับนักศึกษาเป็นว่างงานด้วย ผิดเพราะนักศึกษาไม่อยู่ใน LF`,d:`นี่คือสัดส่วนคนทำงาน ไม่ใช่อัตราว่างงาน`,e:`ไม่ตรงการคำนวณ`},
+vocab:[{word:"Labor force",meaning:"กำลังแรงงาน = คนทำงาน + คนหางาน",example:`Labor force = ${lf} (excludes students and retirees)`},{word:"Unemployment rate",meaning:"อัตราว่างงาน = ว่างงาน/กำลังแรงงาน × 100",example:`${rate}% of the labor force is unemployed.`}]
+}},
+
+// ──── MACRO 3: Multiplier ────
+()=>{
+const mpc=R([0.5,0.6,0.7,0.75,0.8,0.9]);
+const mult=Math.round(1/(1-mpc)*10)/10;
+const spending=R([100,200,500,1000,2000])*1000;
+const action=R(["increases","decreases"]);
+const impact=spending*mult;
+const fmtS=(spending/1000).toLocaleString();
+const fmtI=(impact/1000).toLocaleString();
+return{topic:"Macro",subtopic:"Fiscal Policy",
+question:`If MPC = ${mpc} and government ${action} spending by ${fmtS},000 baht, the total change in GDP is:`,
+choices:{a:`${action==="increases"?"rises":"falls"} by ${fmtI},000 baht`,b:`${action==="increases"?"rises":"falls"} by ${fmtS},000 baht`,c:`${action==="increases"?"rises":"falls"} by ${(spending*mpc/1000).toLocaleString()},000 baht`,d:`${action==="increases"?"rises":"falls"} by ${(impact*2/1000).toLocaleString()},000 baht`,e:`does not change`},
+correct:"a",
+thai_question:`ถ้า MPC=${mpc} รัฐบาล${action==="increases"?"เพิ่ม":"ลด"}การใช้จ่าย ${fmtS},000 บาท GDP เปลี่ยนเท่าใด?`,
+analysis:{a:`✅ Multiplier = 1/(1-${mpc}) = ${mult} → ${mult} × ${fmtS},000 = ${fmtI},000 บาท`,b:`${fmtS},000 = ผลกระทบรอบแรกเท่านั้น ยังไม่คิดตัวคูณ`,c:`นี่คือผลกระทบรอบที่สอง (MPC × ΔG) ไม่ใช่ผลรวม`,d:`ตัวคูณไม่ใช่ ${mult*2}`,e:`นโยบายการคลังมีผลต่อ GDP ผ่านตัวคูณ`},
+vocab:[{word:"Spending multiplier",meaning:`ตัวคูณ = 1/(1-MPC) = ${mult}`,example:`With MPC=${mpc}, each baht of G creates ${mult} baht of GDP.`},{word:"MPC",meaning:"สัดส่วนการบริโภคส่วนเพิ่ม",example:`MPC of ${mpc} means ${mpc*100}% of extra income is spent.`}]
+}},
+
+// ──── MACRO 4: Central bank tools ────
+()=>{
+const goals=[
+{goal:"reduce inflation",goal_th:"ลดเงินเฟ้อ",policy:"contractionary",correct_action:"sell government bonds",correct_th:"ขายพันธบัตรรัฐบาล",wrong_actions:["buy government bonds","decrease reserve requirements","lower the discount rate","increase government spending"],wrong_reasons:["ซื้อพันธบัตร = อัดเงินเข้าระบบ → เงินเฟ้อเพิ่ม","ลดเงินสำรอง = ธนาคารปล่อยกู้มากขึ้น → M เพิ่ม","ลด discount rate = กู้ง่ายขึ้น → M เพิ่ม","fiscal policy ไม่ใช่อำนาจธนาคารกลาง"]},
+{goal:"stimulate a recession",goal_th:"กระตุ้นเศรษฐกิจช่วงถดถอย",policy:"expansionary",correct_action:"buy government bonds",correct_th:"ซื้อพันธบัตรรัฐบาล",wrong_actions:["sell government bonds","increase reserve requirements","raise the discount rate","cut government spending"],wrong_reasons:["ขายพันธบัตร = ดูดเงินออก → เศรษฐกิจชะลอลง","เพิ่มเงินสำรอง = ธนาคารปล่อยกู้ลดลง","เพิ่ม discount rate = กู้แพงขึ้น","fiscal policy ไม่ใช่อำนาจธนาคารกลาง"]}
+];
+const g=R(goals);
+return{topic:"Macro",subtopic:"Monetary Policy",
+question:`To ${g.goal}, a central bank should:`,
+choices:{a:g.correct_action,b:g.wrong_actions[0],c:g.wrong_actions[1],d:g.wrong_actions[2],e:g.wrong_actions[3]},
+correct:"a",
+thai_question:`เพื่อ${g.goal_th} ธนาคารกลางควร:`,
+analysis:{a:`✅ ${g.correct_th} → ${g.policy} monetary policy`,b:g.wrong_reasons[0],c:g.wrong_reasons[1],d:g.wrong_reasons[2],e:g.wrong_reasons[3]},
+vocab:[{word:g.policy.charAt(0).toUpperCase()+g.policy.slice(1)+" monetary policy",meaning:`นโยบายการเงินแบบ${g.policy==="contractionary"?"หดตัว":"ขยายตัว"}`,example:`${g.correct_action.charAt(0).toUpperCase()+g.correct_action.slice(1)} is ${g.policy} policy.`},{word:"Open market operations",meaning:"การซื้อขายพันธบัตรในตลาดเปิด",example:"OMO is the most common monetary policy tool."}]
+}},
+
+// ──── MACRO 5: Crowding out / Fiscal concepts ────
+()=>{
+const concepts=[
+{term:"crowding-out effect",def:"Government borrowing raises interest rates, reducing private investment",th:"ผลกระทบจากการแย่งชิงเงินทุน — รัฐกู้มาก ดอกเบี้ยขึ้น เอกชนลงทุนลด",wrong:["liquidity trap","Phillips curve","Laffer curve","quantity theory of money"]},
+{term:"liquidity trap",def:"Interest rates are so low that monetary policy becomes ineffective because people hoard cash",th:"กับดักสภาพคล่อง — ดอกเบี้ยต่ำมากจนนโยบายการเงินไม่มีผล คนกักเงินสด",wrong:["crowding-out effect","supply-side shock","stagflation","hyperinflation"]},
+{term:"stagflation",def:"Simultaneous occurrence of stagnant growth, high unemployment, and high inflation",th:"ภาวะเศรษฐกิจชะงักงันพร้อมเงินเฟ้อสูง",wrong:["deflation","disinflation","recession","depression"]},
+{term:"Phillips curve",def:"An inverse relationship between inflation and unemployment in the short run",th:"ความสัมพันธ์ผกผันระหว่างเงินเฟ้อและการว่างงานในระยะสั้น",wrong:["Laffer curve","Lorenz curve","demand curve","IS curve"]}
+];
+const c=R(concepts);
+const ws=SH(c.wrong);
+return{topic:"Macro",subtopic:"Macroeconomic Concepts",
+question:`Which term describes: "${c.def}"?`,
+choices:{a:c.term,b:ws[0],c:ws[1],d:ws[2],e:ws[3]},
+correct:"a",
+thai_question:`คำใดอธิบาย: "${c.th}"?`,
+analysis:{a:`✅ ${c.term} — ${c.th}`,b:`${ws[0]} — ไม่ตรงกับคำอธิบายนี้`,c:`${ws[1]} — เป็นแนวคิดต่างกัน`,d:`${ws[2]} — คนละเรื่อง`,e:`${ws[3]} — ไม่เกี่ยวข้อง`},
+vocab:[{word:c.term.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),meaning:c.th,example:`The ${c.term} is an important macroeconomic concept.`}]
+}},
+
+// ──── INTERNATIONAL 1: Comparative advantage ────
+()=>{
+const countries=[{n:"A",th:"A"},{n:"B",th:"B"}];
+const goodPairs=[["wheat","cloth","ข้าวสาลี","ผ้า"],["cars","computers","รถยนต์","คอมพิวเตอร์"],["wine","cheese","ไวน์","ชีส"],["rice","steel","ข้าว","เหล็ก"],["coffee","electronics","กาแฟ","อิเล็กทรอนิกส์"]];
+const gp=R(goodPairs);
+const a1=RN(6,20), a2=RN(20,60);
+const b1=RN(3,15), b2=RN(15,50);
+const ocA=Math.round(a2/a1*100)/100;
+const ocB=Math.round(b2/b1*100)/100;
+const aAdvIn=ocA<ocB?gp[2]:gp[3];
+const bAdvIn=ocA<ocB?gp[3]:gp[2];
+const aAdvGood=ocA<ocB?gp[0]:gp[1];
+const bAdvGood=ocA<ocB?gp[1]:gp[0];
+return{topic:"International",subtopic:"Comparative Advantage",
+question:`Country A can produce ${a1} ${gp[0]} or ${a2} ${gp[1]}. Country B can produce ${b1} ${gp[0]} or ${b2} ${gp[1]}. Which country has a comparative advantage in ${gp[0]}?`,
+choices:{a:ocA<ocB?"Country A":"Country B",b:ocA<ocB?"Country B":"Country A",c:"Both have equal advantage",d:"Neither — no gains from trade",e:"Cannot be determined"},
+correct:"a",
+thai_question:`A ผลิต ${gp[2]} ${a1} หรือ ${gp[3]} ${a2} | B ผลิต ${gp[2]} ${b1} หรือ ${gp[3]} ${b2} | ใครมี comparative advantage ใน${gp[2]}?`,
+analysis:{a:`✅ OC of ${gp[0]}: A=${a2}/${a1}=${ocA} ${gp[1]}, B=${b2}/${b1}=${ocB} ${gp[1]} → ${ocA<ocB?"A":"B"} ต่ำกว่า`,b:`ประเทศนี้มี OC สูงกว่าใน${gp[0]} จึงมี comp.adv. ใน${gp[1]}แทน`,c:`OC ต่างกัน (${ocA} vs ${ocB}) จึงมี comparative advantage ต่างกัน`,d:`เมื่อ OC ต่างกัน ทั้งสองได้ประโยชน์จากการค้า`,e:`สามารถคำนวณได้จากข้อมูลที่ให้`},
+vocab:[{word:"Comparative advantage",meaning:"ความได้เปรียบโดยเปรียบเทียบ (OC ต่ำกว่า)",example:`${ocA<ocB?"A":"B"} has lower OC in ${gp[0]}.`},{word:"Opportunity cost",meaning:"ต้นทุนค่าเสียโอกาส",example:`OC of 1 ${gp[0]} for A = ${ocA} ${gp[1]}.`}]
+}},
+
+// ──── INTERNATIONAL 2: Trade organizations ────
+()=>{
+const orgs=[
+{name:"World Bank",role:"provides loans for development and infrastructure projects in developing countries",role_th:"ให้กู้เพื่อพัฒนาโครงสร้างพื้นฐานในประเทศกำลังพัฒนา"},
+{name:"IMF",role:"promotes global monetary stability, provides emergency loans to countries facing balance-of-payments crises",role_th:"ส่งเสริมเสถียรภาพการเงินโลก ให้กู้ฉุกเฉินแก่ประเทศที่มีวิกฤตดุลการชำระเงิน"},
+{name:"WTO",role:"sets rules for international trade and resolves trade disputes between nations",role_th:"กำหนดกฎการค้าระหว่างประเทศและไกล่เกลี่ยข้อพิพาททางการค้า"},
+{name:"ASEAN",role:"promotes economic integration and cooperation among Southeast Asian nations",role_th:"ส่งเสริมการรวมตัวทางเศรษฐกิจระหว่างประเทศอาเซียน"},
+{name:"OPEC",role:"coordinates petroleum production policies among oil-exporting countries to stabilize oil prices",role_th:"ประสานนโยบายผลิตน้ำมันระหว่างประเทศผู้ส่งออกเพื่อรักษาเสถียรภาพราคา"}
+];
+const o=R(orgs);
+const wrong=orgs.filter(x=>x.name!==o.name);
+const ws=SH(wrong);
+return{topic:"International",subtopic:"Trade Organizations",
+question:`Which organization ${o.role}?`,
+choices:{a:o.name,b:ws[0].name,c:ws[1].name,d:ws[2].name,e:ws[3].name},
+correct:"a",
+thai_question:`องค์กรใด${o.role_th}?`,
+analysis:{a:`✅ ${o.name} — ${o.role_th}`,b:`${ws[0].name} — ${ws[0].role_th}`,c:`${ws[1].name} — ${ws[1].role_th}`,d:`${ws[2].name} — ${ws[2].role_th}`,e:`${ws[3].name} — ${ws[3].role_th}`},
+vocab:[{word:o.name,meaning:o.role_th,example:`${o.name} plays a key role in international economics.`}]
+}},
+
+// ──── FINANCE 1: Risk types ────
+()=>{
+const events=[
+{ev:"A global recession causes stock markets worldwide to crash",th:"เศรษฐกิจถดถอยทั่วโลกทำให้ตลาดหุ้นร่วง",type:"systematic",reason:"กระทบตลาดทั้งหมด กระจายความเสี่ยงไม่ได้"},
+{ev:"A CEO is arrested for fraud, causing the company's stock to plummet",th:"CEO ถูกจับข้อหาฉ้อโกง ทำให้หุ้นบริษัทร่วง",type:"unsystematic",reason:"กระทบเฉพาะบริษัทนี้ กระจายความเสี่ยงได้"},
+{ev:"Rising interest rates reduce bond values across all sectors",th:"ดอกเบี้ยขึ้นทำให้มูลค่าพันธบัตรลดทั่วทุกภาค",type:"systematic",reason:"กระทบทั้งตลาดพันธบัตร"},
+{ev:"A factory fire destroys a company's main production facility",th:"ไฟไหม้โรงงานหลักของบริษัท",type:"unsystematic",reason:"กระทบเฉพาะบริษัทนี้"},
+{ev:"A new competitor enters the market and takes market share from one firm",th:"คู่แข่งรายใหม่เข้ามาแย่งส่วนแบ่งตลาดของบริษัทหนึ่ง",type:"unsystematic",reason:"กระทบเฉพาะบริษัท"},
+{ev:"A sudden spike in oil prices affects transportation costs globally",th:"ราคาน้ำมันพุ่งกระทบต้นทุนขนส่งทั่วโลก",type:"systematic",reason:"กระทบทุกอุตสาหกรรม"}
+];
+const e=R(events);
+const isSys=e.type==="systematic";
+return{topic:"Finance",subtopic:"Investment Risk",
+question:`"${e.ev}" — This is an example of:`,
+choices:{a:`${e.type} risk`,b:`${isSys?"unsystematic":"systematic"} risk`,c:"credit risk",d:"liquidity risk",e:"operational risk"},
+correct:"a",
+thai_question:`"${e.th}" — นี่คือความเสี่ยงประเภท:`,
+analysis:{a:`✅ ${e.type} risk — ${e.reason}`,b:`${isSys?"unsystematic":"systematic"} risk — ${isSys?"กระทบเฉพาะบริษัท/อุตสาหกรรม":"กระทบทั้งตลาด"} ซึ่งไม่ตรงกรณีนี้`,c:`Credit risk = ความเสี่ยงที่ผู้กู้ไม่ชำระหนี้`,d:`Liquidity risk = ความเสี่ยงที่ขายสินทรัพย์ไม่ได้ทันเวลา`,e:`Operational risk = ความเสี่ยงจากระบบภายใน`},
+vocab:[{word:"Systematic risk",meaning:"ความเสี่ยงระบบ (กระจายไม่ได้)",example:"Market-wide events create systematic risk."},{word:"Unsystematic risk",meaning:"ความเสี่ยงเฉพาะตัว (กระจายได้)",example:"Company-specific events are unsystematic risk."},{word:"Diversification",meaning:"การกระจายความเสี่ยง",example:"Diversification eliminates unsystematic risk."}]
+}},
+
+// ──── FINANCE 2: Time value / Rule of 72 ────
+()=>{
+const rate=R([4,5,6,8,9,10,12]);
+const double=Math.round(72/rate);
+const initAmount=R([1000,2000,5000,10000]);
+const targetMult=R([2,4,8]);
+const doublings=Math.log2(targetMult);
+const years=Math.round(double*doublings);
+const target=initAmount*targetMult;
+return{topic:"Finance",subtopic:"Time Value of Money",
+question:`Using the Rule of 72, if an investment earns ${rate}% annually, approximately how many years for ${initAmount.toLocaleString()} baht to grow to ${target.toLocaleString()} baht?`,
+choices:{a:`${years} years`,b:`${double} years`,c:`${years+double} years`,d:`${Math.round(years/2)} years`,e:`${years*2} years`},
+correct:"a",
+thai_question:`ใช้กฎ 72: ผลตอบแทน ${rate}%/ปี ${initAmount.toLocaleString()} บาทจะเป็น ${target.toLocaleString()} บาทในกี่ปี?`,
+analysis:{a:`✅ 72÷${rate}≈${double} ปีต่อการทวีคูณ | ต้องทวีคูณ ${doublings} ครั้ง | ${double}×${doublings}=${years} ปี`,b:`${double} ปี = ทวีคูณ 1 ครั้ง ได้แค่ ${initAmount*2} บาท`,c:`คำนวณเกินไป`,d:`เร็วเกินไป`,e:`ช้าเกินไป`},
+vocab:[{word:"Rule of 72",meaning:"กฎ 72: ปีที่ทวีคูณ ≈ 72/อัตราดอกเบี้ย",example:`At ${rate}%, money doubles in ~${double} years.`},{word:"Compound interest",meaning:"ดอกเบี้ยทบต้น",example:"Compound interest creates exponential growth."}]
+}},
+
+// ──── FINANCE 3: Insurance concepts ────
+()=>{
+const concepts=[
+{term:"moral hazard",def:"taking greater risks after obtaining insurance coverage",def_th:"เสี่ยงมากขึ้นหลังมีประกัน",ex:"driving recklessly because you have car insurance",ex_th:"ขับรถประมาทเพราะมีประกันรถ"},
+{term:"adverse selection",def:"high-risk individuals are more likely to purchase insurance",def_th:"คนเสี่ยงสูงมีแนวโน้มซื้อประกันมากกว่า",ex:"smokers buying more health insurance than non-smokers",ex_th:"คนสูบบุหรี่ซื้อประกันสุขภาพมากกว่าคนไม่สูบ"},
+{term:"deductible",def:"the amount the policyholder must pay before insurance kicks in",def_th:"จำนวนเงินที่ผู้เอาประกันต้องจ่ายเองก่อนประกันเริ่มจ่าย",ex:"paying the first 5,000 baht of a hospital bill yourself",ex_th:"จ่ายค่ารักษา 5,000 บาทแรกเอง"},
+{term:"premium",def:"the regular payment made to maintain insurance coverage",def_th:"เบี้ยประกันที่จ่ายเป็นงวดเพื่อรักษาความคุ้มครอง",ex:"paying 500 baht per month for health insurance",ex_th:"จ่ายเบี้ยประกัน 500 บาท/เดือน"}
+];
+const c=R(concepts);
+const wrong=concepts.filter(x=>x.term!==c.term);
+const ws=SH(wrong);
+return{topic:"Finance",subtopic:"Insurance",
+question:`In insurance, "${c.def}" is known as:`,
+choices:{a:c.term,b:ws[0].term,c:ws[1].term,d:ws[2].term,e:"co-insurance"},
+correct:"a",
+thai_question:`ในตลาดประกัน "${c.def_th}" เรียกว่า:`,
+analysis:{a:`✅ ${c.term} — ${c.def_th} เช่น ${c.ex_th}`,b:`${ws[0].term} — ${ws[0].def_th}`,c:`${ws[1].term} — ${ws[1].def_th}`,d:`${ws[2].term} — ${ws[2].def_th}`,e:`Co-insurance = การประกันร่วม (แบ่งสัดส่วนจ่ายกับบริษัทประกัน)`},
+vocab:[{word:c.term.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),meaning:c.def_th,example:c.ex}]
+}},
+
+// ──── GAME THEORY 1: Dominant strategy ────
+()=>{
+const scenarios=[
+{desc:"Both players have a dominant strategy to defect",desc_th:"ทั้งสองฝ่ายมีกลยุทธ์เด่นคือทรยศ",eq:"both defect",eq_th:"ทั้งคู่ทรยศ",best:"both cooperate",best_th:"ทั้งคู่ร่วมมือ",game:"Prisoner's Dilemma"},
+{desc:"One firm chooses high price if the other does, and low price if the other does",desc_th:"บริษัทหนึ่งเลือกราคาสูงถ้าอีกฝ่ายทำเช่นกัน",eq:"depends on the other's choice",eq_th:"ขึ้นกับอีกฝ่าย",best:"both high",best_th:"ราคาสูงทั้งคู่",game:"Coordination Game"}
+];
+const s=R(scenarios);
+return{topic:"Game Theory",subtopic:"Strategic Interaction",
+question:`In a ${s.game}: ${s.desc}. The Nash equilibrium outcome is:`,
+choices:{a:s.eq,b:s.best,c:"one cooperates and one defects",d:"both choose randomly",e:"there is no Nash equilibrium"},
+correct:"a",
+thai_question:`ใน ${s.game}: ${s.desc_th} Nash equilibrium คือ:`,
+analysis:{a:`✅ ${s.eq_th} — ไม่มีใครได้ประโยชน์จากการเปลี่ยนกลยุทธ์ฝ่ายเดียว`,b:`${s.best_th} จะดีกว่าสำหรับทั้งคู่ แต่ไม่เสถียร — แต่ละฝ่ายมีแรงจูงใจที่จะเบี่ยงเบน`,c:`ไม่ใช่ Nash equilibrium ในเกมนี้ เพราะฝ่ายที่ cooperate จะอยากเปลี่ยน`,d:`การสุ่มไม่ใช่ Nash equilibrium ในเกมที่มี dominant strategy`,e:`เกมนี้มี Nash equilibrium ที่ชัดเจน`},
+vocab:[{word:"Nash equilibrium",meaning:"ดุลยภาพแนช — ไม่มีใครอยากเปลี่ยนกลยุทธ์ฝ่ายเดียว",example:`In ${s.game}, the NE is ${s.eq}.`},{word:"Dominant strategy",meaning:"กลยุทธ์เด่น — ดีที่สุดไม่ว่าอีกฝ่ายทำอะไร",example:"Defecting is dominant in the Prisoner's Dilemma."}]
+}},
+
+// ──── MICRO 7: PPF concepts ────
+()=>{
+const questions=[
+{q:"A straight-line PPF implies:",q_th:"เส้น PPF เป็นเส้นตรง หมายความว่า:",ans:"constant opportunity costs",ans_th:"ต้นทุนค่าเสียโอกาสคงที่",wrong:["increasing opportunity costs","decreasing opportunity costs","zero opportunity costs","infinite opportunity costs"]},
+{q:"A point inside the PPF represents:",q_th:"จุดภายในเส้น PPF แสดงถึง:",ans:"inefficient use of resources or unemployment",ans_th:"การใช้ทรัพยากรไม่เต็มที่หรือมีการว่างงาน",wrong:["maximum efficiency","unattainable output","comparative advantage","absolute advantage"]},
+{q:"A point outside the PPF represents:",q_th:"จุดภายนอกเส้น PPF แสดงถึง:",ans:"currently unattainable output given resources",ans_th:"ผลผลิตที่ทำไม่ได้ด้วยทรัพยากรปัจจุบัน",wrong:["efficient allocation","unemployment","inflation","trade surplus"]},
+{q:"An outward shift of the entire PPF is caused by:",q_th:"เส้น PPF เลื่อนออกทั้งเส้นเกิดจาก:",ans:"economic growth through more resources or better technology",ans_th:"การเติบโตทางเศรษฐกิจจากทรัพยากรเพิ่มหรือเทคโนโลยีดีขึ้น",wrong:["a change in consumer preferences","a decrease in imports","an increase in government spending","higher prices"]}
+];
+const q=R(questions);
+const ws=SH(q.wrong);
+return{topic:"Micro",subtopic:"PPF",
+question:q.q,
+choices:{a:q.ans,b:ws[0],c:ws[1],d:ws[2],e:ws[3]},
+correct:"a",
+thai_question:q.q_th,
+analysis:{a:`✅ ${q.ans_th}`,b:`${ws[0]} — ไม่ถูกต้องในบริบทนี้`,c:`${ws[1]} — ไม่ตรงกับคำอธิบาย`,d:`${ws[2]} — เป็นคนละเรื่อง`,e:`${ws[3]} — ไม่เกี่ยวข้อง`},
+vocab:[{word:"Production Possibilities Frontier",meaning:"เส้นความเป็นไปได้ในการผลิต",example:"The PPF shows trade-offs between two goods."}]
+}},
+
+// ──── MACRO 6: Bond/interest rate relationship ────
+()=>{
+const dir=R(["rise","fall"]);
+const bondDir=dir==="rise"?"fall":"rise";
+const bondDirTh=bondDir==="fall"?"ลดลง":"เพิ่มขึ้น";
+return{topic:"Macro",subtopic:"Interest Rates",
+question:`When market interest rates ${dir}, bond prices typically:`,
+choices:{a:bondDir,b:dir,c:"remain unchanged",d:"become unpredictable",e:"double"},
+correct:"a",
+thai_question:`เมื่ออัตราดอกเบี้ยในตลาด${dir==="rise"?"เพิ่มขึ้น":"ลดลง"} ราคาพันธบัตร:`,
+analysis:{a:`✅ ดอกเบี้ย${dir==="rise"?"ขึ้น":"ลง"} → พันธบัตร${bondDirTh} (ความสัมพันธ์ผกผัน)`,b:`ราคาพันธบัตรเคลื่อนไหวตรงข้ามกับดอกเบี้ย ไม่ใช่ไปทางเดียวกัน`,c:`ราคาพันธบัตรเปลี่ยนแปลงตามดอกเบี้ย ไม่คงที่`,d:`ความสัมพันธ์ผกผันนี้เป็นหลักการที่แน่นอน`,e:`ราคาพันธบัตรไม่ทวีคูณ`},
+vocab:[{word:"Inverse relationship",meaning:"ความสัมพันธ์ผกผัน",example:"Bond prices and interest rates move inversely."},{word:"Coupon rate",meaning:"อัตราดอกเบี้ยหน้าตั๋ว",example:"Existing bonds with lower coupons lose value when rates rise."}]
+}},
+
+// ──── FINANCE 4: Ponzi/Fraud ────
+()=>{
+const frauds=[
+{name:"Ponzi scheme",desc:"using money from new investors to pay returns to earlier investors",th:"นำเงินนักลงทุนใหม่จ่ายผลตอบแทนให้รายเก่า",wrong:["insider trading","market manipulation","front-running","wash trading"]},
+{name:"insider trading",desc:"trading securities based on material non-public information",th:"ซื้อขายหลักทรัพย์โดยใช้ข้อมูลภายในที่ยังไม่เปิดเผย",wrong:["Ponzi scheme","market manipulation","pyramid scheme","embezzlement"]},
+{name:"market manipulation",desc:"artificially inflating or deflating the price of a security to mislead investors",th:"ปั่นราคาหลักทรัพย์ให้สูงหรือต่ำเกินจริงเพื่อหลอกนักลงทุน",wrong:["Ponzi scheme","insider trading","front-running","churning"]}
+];
+const f=R(frauds);
+const ws=SH(f.wrong);
+return{topic:"Finance",subtopic:"Financial Fraud",
+question:`"${f.desc.charAt(0).toUpperCase()+f.desc.slice(1)}" describes:`,
+choices:{a:f.name,b:ws[0],c:ws[1],d:ws[2],e:ws[3]},
+correct:"a",
+thai_question:`"${f.th}" อธิบายถึง:`,
+analysis:{a:`✅ ${f.name} — ${f.th}`,b:`${ws[0]} — ไม่ตรงคำอธิบาย`,c:`${ws[1]} — เป็นการฉ้อโกงคนละรูปแบบ`,d:`${ws[2]} — คนละเรื่อง`,e:`${ws[3]} — ไม่เกี่ยวข้อง`},
+vocab:[{word:f.name.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),meaning:f.th,example:`${f.name.charAt(0).toUpperCase()+f.name.slice(1)} is a form of financial fraud.`}]
+}}
+
+];
+
+// ============================================
+// TOPIC MAPPING
+// ============================================
+const topicMap = {
+    'Micro': [0,1,2,3,4,5,6,16],
+    'Macro': [7,8,9,10,11,17],
+    'International': [12,13],
+    'Finance': [14,15,18,19],
+    'Game Theory': [20]
+};
+
+function setT(t) {
+    tp = t;
+    document.querySelectorAll('.tbtn').forEach(b => {
+        b.className = 'tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600';
+    });
+    const a = document.getElementById('t-' + t);
+    if (a) a.className = 'tbtn px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-white';
+    gen();
+}
+
+function gen() {
+    sel = null; ans = false;
+    document.getElementById('analysis').classList.add('hidden');
+    document.getElementById('cbtn').disabled = true;
+    let pool;
+    if (tp === 'all') {
+        pool = generators;
+    } else {
+        const indices = topicMap[tp] || [];
+        pool = indices.map(i => generators[i]).filter(Boolean);
+    }
+    if (!pool.length) {
+        document.getElementById('qtxt').textContent = 'ไม่มีโจทย์ในหัวข้อนี้';
+        document.getElementById('choices').innerHTML = '';
+        return;
+    }
+    const generator = R(pool);
+    cur = generator();
+    // Shuffle choices but track correct answer
+    const keys = Object.keys(cur.choices);
+    const correctVal = cur.choices[cur.correct];
+    const entries = keys.map(k => [k, cur.choices[k]]);
+    const shuffled = SH(entries);
+    const newChoices = {};
+    const newAnalysis = {};
+    let newCorrect = 'a';
+    const labels = ['a','b','c','d','e'];
+    shuffled.forEach(([origKey, val], i) => {
+        newChoices[labels[i]] = val;
+        newAnalysis[labels[i]] = cur.analysis[origKey];
+        if (origKey === cur.correct) newCorrect = labels[i];
+    });
+    cur.choices = newChoices;
+    cur.analysis = newAnalysis;
+    cur.correct = newCorrect;
+
+    document.getElementById('badge').textContent = cur.topic + ' — ' + cur.subtopic;
+    document.getElementById('qnum').textContent = 'Question #' + (tot + 1);
+    document.getElementById('qtxt').textContent = cur.question;
+    document.getElementById('qcard').classList.add('anim');
+    setTimeout(() => document.getElementById('qcard').classList.remove('anim'), 300);
+    document.getElementById('choices').innerHTML = Object.entries(cur.choices).map(([k, v]) =>
+        `<button onclick="pick('${k}')" id="c-${k}" class="choice-btn w-full text-left bg-slate-800 border border-slate-600 rounded-xl p-4 hover:bg-slate-700 hover:border-slate-500 transition-all flex items-start gap-3"><span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-sm font-bold text-slate-300 uppercase">${k}</span><span class="text-slate-200 pt-1">${v}</span></button>`
+    ).join('');
+}
+
+function pick(k) {
+    if (ans) return;
+    sel = k;
+    document.querySelectorAll('.choice-btn').forEach(b => {
+        b.classList.remove('border-primary', 'bg-sky-900/30');
+        b.classList.add('border-slate-600', 'bg-slate-800');
+    });
+    const s = document.getElementById('c-' + k);
+    s.classList.remove('border-slate-600', 'bg-slate-800');
+    s.classList.add('border-primary', 'bg-sky-900/30');
+    document.getElementById('cbtn').disabled = false;
+}
+
+function check() {
+    if (!sel || ans || !cur) return;
+    ans = true; tot++;
+    const ok = sel === cur.correct;
+    if (ok) cor++;
+    document.getElementById('sc').textContent = cor;
+    document.getElementById('st').textContent = tot;
+    document.getElementById('sp').textContent = '(' + Math.round(cor / tot * 100) + '%)';
+    document.getElementById('cbtn').disabled = true;
+    Object.keys(cur.choices).forEach(k => {
+        const b = document.getElementById('c-' + k);
+        b.classList.remove('border-slate-600', 'bg-slate-800', 'border-primary', 'bg-sky-900/30', 'hover:bg-slate-700', 'hover:border-slate-500');
+        if (k === cur.correct) {
+            b.classList.add('border-emerald-500', 'bg-emerald-900/30');
+            b.querySelector('span:first-child').classList.add('bg-emerald-600', 'text-white', 'border-emerald-400');
+            b.querySelector('span:first-child').classList.remove('bg-slate-700', 'border-slate-500', 'text-slate-300');
+        } else if (k === sel && !ok) {
+            b.classList.add('border-red-500', 'bg-red-900/30');
+            b.querySelector('span:first-child').classList.add('bg-red-600', 'text-white', 'border-red-400');
+            b.querySelector('span:first-child').classList.remove('bg-slate-700', 'border-slate-500', 'text-slate-300');
+        } else {
+            b.classList.add('border-slate-700', 'bg-slate-800/50', 'opacity-60');
+        }
+    });
+    const ad = document.getElementById('analysis'); ad.classList.remove('hidden');
+    const banner = document.getElementById('banner');
+    if (ok) {
+        banner.className = 'rounded-2xl p-5 border bg-emerald-900/30 border-emerald-500/50';
+        document.getElementById('bicon').className = 'fa-solid fa-circle-check text-3xl text-emerald-400';
+        document.getElementById('btitle').textContent = 'ถูกต้อง!';
+        document.getElementById('btitle').className = 'text-xl font-bold text-emerald-400';
+        document.getElementById('bsub').textContent = 'คำตอบที่ถูกคือ ' + cur.correct.toUpperCase() + ' (+2 คะแนนในสนามจริง)';
+        document.getElementById('bsub').className = 'text-sm text-emerald-300/80';
+    } else {
+        banner.className = 'rounded-2xl p-5 border bg-red-900/30 border-red-500/50';
+        document.getElementById('bicon').className = 'fa-solid fa-circle-xmark text-3xl text-red-400';
+        document.getElementById('btitle').textContent = 'ไม่ถูกต้อง';
+        document.getElementById('btitle').className = 'text-xl font-bold text-red-400';
+        document.getElementById('bsub').textContent = 'คุณตอบ ' + sel.toUpperCase() + ' — คำตอบที่ถูกคือ ' + cur.correct.toUpperCase() + ' (-0.5 คะแนนในสนามจริง)';
+        document.getElementById('bsub').className = 'text-sm text-red-300/80';
+    }
+    document.getElementById('thaiq').textContent = cur.thai_question;
+    document.getElementById('choiceAn').innerHTML = Object.entries(cur.analysis).map(([k, t]) => {
+        const c = k === cur.correct;
+        return `<div class="flex gap-3 p-3 rounded-lg border ${c ? 'border-emerald-500/30 bg-emerald-900/10' : 'border-slate-700 bg-slate-800/30'}"><span class="flex-shrink-0 w-7 h-7 rounded-full ${c ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-400'} flex items-center justify-center text-xs font-bold uppercase">${k}</span><p class="text-sm text-slate-300 leading-relaxed">${t}</p></div>`;
+    }).join('');
+    document.getElementById('vocabL').innerHTML = cur.vocab.map(v =>
+        `<div class="bg-slate-800 border border-slate-700 rounded-lg p-3"><h5 class="font-bold text-white text-sm mb-1">${v.word}</h5><p class="text-emerald-300 text-xs mb-1">${v.meaning}</p><p class="text-slate-500 text-xs italic">"${v.example}"</p></div>`
+    ).join('');
+    setTimeout(() => ad.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+}
+</script>
+</body>
+</html>
